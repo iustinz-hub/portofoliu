@@ -1,26 +1,47 @@
 (() => {
-  const figs = [...document.querySelectorAll('main figure')];
   const lb = document.getElementById('lb');
   const img = lb.querySelector('img');
   const stage = lb.querySelector('.lb-stage');
   const count = lb.querySelector('.lb-count');
-  let i = 0;
+  let figs = [], i = 0;
 
+  // the name fills the width on one line, whatever the font metrics
+  const name = document.getElementById('name');
+  function fitName() {
+    name.style.fontSize = '';
+    const avail = name.parentElement.clientWidth -
+      parseFloat(getComputedStyle(name.parentElement).paddingLeft) -
+      parseFloat(getComputedStyle(name.parentElement).paddingRight);
+    const fs = parseFloat(getComputedStyle(name).fontSize);
+    if (name.scrollWidth > 0) name.style.fontSize = (fs * avail / name.scrollWidth * 0.995) + 'px';
+  }
+  fitName();
+  (document.fonts ? document.fonts.ready : Promise.resolve()).then(fitName);
+  addEventListener('resize', fitName);
+
+  // top bar shows once the big name is out of view
+  const top = document.getElementById('top');
+  new IntersectionObserver(([e]) => top.classList.toggle('show', !e.isIntersecting)).observe(name);
+
+  // lightbox over the figures that are currently visible (desktop or mobile layout)
+  const visible = () => [...document.querySelectorAll('main figure')].filter(f => f.offsetParent !== null);
   function show(n) {
     i = (n + figs.length) % figs.length;
-    const src = figs[i].querySelector('img');
+    const f = figs[i], src = f.querySelector('img');
     const w = src.naturalWidth || +src.getAttribute('width');
     const h = src.naturalHeight || +src.getAttribute('height');
-    lb.classList.toggle('is-long', h / w > 2 || figs[i].matches('.webw,.phone'));
+    const wide = f.matches('.board');
+    lb.classList.toggle('is-wide', wide);
+    lb.classList.toggle('is-long', !wide && (h / w > 2 || f.matches('.webw,.phone')));
     img.src = src.src;
     img.alt = src.alt;
     count.textContent = `${i + 1} / ${figs.length}`;
-    stage.scrollTop = 0;
+    stage.scrollTop = 0; stage.scrollLeft = 0;
   }
-  function open(n) { show(n); lb.hidden = false; document.body.style.overflow = 'hidden'; }
+  function open(f) { figs = visible(); show(figs.indexOf(f)); lb.hidden = false; document.body.style.overflow = 'hidden'; }
   function close() { lb.hidden = true; document.body.style.overflow = ''; }
 
-  figs.forEach((f, n) => f.addEventListener('click', () => open(n)));
+  document.querySelectorAll('main figure').forEach(f => f.addEventListener('click', () => open(f)));
   lb.querySelector('.lb-close').onclick = close;
   lb.querySelector('.lb-prev').onclick = () => show(i - 1);
   lb.querySelector('.lb-next').onclick = () => show(i + 1);
@@ -31,16 +52,25 @@
     if (e.key === 'ArrowRight') show(i + 1);
     if (e.key === 'ArrowLeft') show(i - 1);
   });
+  // swipe in the lightbox (not on wide boards, which scroll sideways)
+  let sx = null;
+  stage.addEventListener('touchstart', e => { sx = e.touches[0].clientX; }, { passive: true });
+  stage.addEventListener('touchend', e => {
+    if (sx === null || lb.classList.contains('is-wide')) return;
+    const dx = e.changedTouches[0].clientX - sx; sx = null;
+    if (Math.abs(dx) > 50) show(i + (dx < 0 ? 1 : -1));
+  });
 
-  // "Vezi mai mult": reveal the remaining rows of a group
+  // "Vezi mai mult": reveal the remaining rows of a group (both layouts)
   document.querySelectorAll('.more-btn').forEach(btn => {
-    const hidden = btn.previousElementSibling;
+    const g = btn.closest('.g');
     btn.addEventListener('click', () => {
-      const open = hidden.hidden;
-      hidden.hidden = !open;
-      btn.textContent = open ? 'Vezi mai puțin' : 'Vezi mai mult';
-      btn.setAttribute('aria-expanded', String(open));
-      if (!open) btn.closest('section').querySelector('.rows').scrollIntoView({ block: 'start' });
+      const hidden = g.querySelectorAll('.more-rows');
+      const opening = hidden[0].hidden;
+      hidden.forEach(h => { h.hidden = !opening; });
+      btn.textContent = opening ? btn.dataset.less : btn.dataset.more;
+      btn.setAttribute('aria-expanded', String(opening));
+      if (!opening) g.scrollIntoView({ block: 'start' });
     });
   });
 })();
