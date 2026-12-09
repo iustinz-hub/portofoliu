@@ -11,15 +11,11 @@
     const src = figs[i].querySelector('img');
     const w = src.naturalWidth || +src.getAttribute('width');
     const h = src.naturalHeight || +src.getAttribute('height');
-    const wide = figs[i].matches('.strip');
-    const long = !wide && (h / w > 2 || figs[i].matches('.webw,.phone'));
-    lb.classList.toggle('is-long', long);
-    lb.classList.toggle('is-wide', wide);
+    lb.classList.toggle('is-long', h / w > 2 || figs[i].matches('.webw,.phone'));
     img.src = src.src;
     img.alt = src.alt;
     count.textContent = `${i + 1} / ${figs.length}`;
     stage.scrollTop = 0;
-    stage.scrollLeft = 0;
   }
   function open(n) { show(n); lb.hidden = false; document.body.style.overflow = 'hidden'; }
   function close() { lb.hidden = true; document.body.style.overflow = ''; }
@@ -34,5 +30,17 @@
     if (e.key === 'Escape') close();
     if (e.key === 'ArrowRight') show(i + 1);
     if (e.key === 'ArrowLeft') show(i - 1);
+  });
+
+  // "Vezi mai mult": reveal the remaining rows of a group
+  document.querySelectorAll('.more-btn').forEach(btn => {
+    const hidden = btn.previousElementSibling;
+    btn.addEventListener('click', () => {
+      const open = hidden.hidden;
+      hidden.hidden = !open;
+      btn.textContent = open ? 'Vezi mai puțin' : 'Vezi mai mult';
+      btn.setAttribute('aria-expanded', String(open));
+      if (!open) btn.closest('section').querySelector('.rows').scrollIntoView({ block: 'start' });
+    });
   });
 })();
