@@ -13,7 +13,8 @@
       parseFloat(getComputedStyle(name.parentElement).paddingLeft) -
       parseFloat(getComputedStyle(name.parentElement).paddingRight);
     const fs = parseFloat(getComputedStyle(name).fontSize);
-    if (name.scrollWidth > 0) name.style.fontSize = (fs * avail / name.scrollWidth * 0.995) + 'px';
+    const w = name.getBoundingClientRect().width;
+    if (w > 0) name.style.fontSize = (fs * avail / w * 0.995) + 'px';
   }
   fitName();
   (document.fonts ? document.fonts.ready : Promise.resolve()).then(fitName);
