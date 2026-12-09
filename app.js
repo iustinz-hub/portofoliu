@@ -1,5 +1,5 @@
 (() => {
-  const figs = [...document.querySelectorAll('.grid figure')];
+  const figs = [...document.querySelectorAll('.row figure')];
   const lb = document.getElementById('lb');
   const img = lb.querySelector('img');
   const stage = lb.querySelector('.lb-stage');
