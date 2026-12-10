@@ -30,24 +30,25 @@ img { -webkit-user-drag: none; }
 
 /* hero: the name as a wordmark, then the subtitle and the project list */
 .intro {
-  min-height: 100vh; min-height: 100svh; display: flex; flex-direction: column;
+  min-height: 100vh; min-height: 100svh; display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); grid-template-rows: 1fr auto; column-gap: 56px;
   padding: clamp(32px, 6vw, 88px) var(--pad) clamp(24px, 3vw, 40px);
 }
+.hero { display: contents; }
+.intro::before {
+  content: ""; grid-column: 1 / -1; grid-row: 2; align-self: start; border-top: 1px solid var(--line);
+}
 .name {
-  margin: 0 0 48px; align-self: flex-start; white-space: nowrap; font-weight: 700; letter-spacing: -0.045em; line-height: 0.82;
+  grid-column: 1 / -1; grid-row: 1; justify-self: start; align-self: start;
+  margin: 0 0 48px; white-space: nowrap; font-weight: 700; letter-spacing: -0.045em; line-height: 0.82;
   font-size: calc((100vw - 2 * var(--pad)) * 0.158);
 }
-.sub {
-  display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); gap: 32px 56px;
-  margin-top: auto; padding-top: 20px; border-top: 1px solid var(--line);
-}
-.sub-left { display: flex; flex-direction: column; }
+.sub-left { grid-column: 1; grid-row: 2; display: flex; flex-direction: column; padding-top: 20px; }
 .year { margin: auto 0 0; padding-top: 64px; font-size: 14px; color: var(--mute); letter-spacing: 0.04em; }
 .subtitle {
-  margin: 0; font-size: clamp(26px, 3.4vw, 52px); line-height: 1.05; font-weight: 500; letter-spacing: -0.02em;
-  max-width: 16ch;
+  margin: 0; font-size: clamp(26px, 3.2vw, 50px); line-height: 1.05; font-weight: 500; letter-spacing: -0.02em;
 }
-.index { display: flex; flex-direction: column; }
+.index { grid-column: 2; grid-row: 2; display: flex; flex-direction: column; padding-top: 20px; }
 .index a {
   display: grid; grid-template-columns: 2.4ch minmax(0, auto) minmax(0, 1fr); gap: 14px; align-items: baseline;
   padding: 10px 0; border-bottom: 1px solid var(--line); font-size: clamp(16px, 1.4vw, 20px);
@@ -157,10 +158,19 @@ figure[data-badge]::after {
 @media (max-width: 760px) {
   .rows-d { display: none; }
   .rows-m { display: flex; }
-  .sub { grid-template-columns: 1fr; gap: 28px; }
-  .sub-left { display: contents; }
-  .year { order: 3; padding-top: 24px; }
-  .subtitle { font-size: clamp(28px, 8vw, 40px); }
+  /* first screen: only the name (2 lines) and the subtitle (3 lines); the list starts on the next screen */
+  .intro { display: block; min-height: 0; padding: 0 var(--pad); }
+  .intro::before { display: none; }
+  .hero {
+    display: flex; flex-direction: column; justify-content: space-between;
+    min-height: 100vh; min-height: 100svh; padding: clamp(28px, 8vw, 48px) 0 clamp(32px, 9vw, 56px);
+  }
+  .name { margin: 0; line-height: 0.86; }
+  .name span { display: block; }
+  .sub-left { padding: 0; }
+  .year { display: none; }
+  .subtitle { font-size: clamp(24px, 7.8vw, 40px); white-space: nowrap; }
+  .index { padding-top: 8px; }
   .index a { grid-template-columns: 2.4ch minmax(0, 1fr); padding: 12px 0; font-size: 17px; row-gap: 2px; }
   .index .w { grid-column: 2; text-align: left; font-size: 13px; }
   .about dd { font-size: 16px; }

@@ -9,9 +9,10 @@
   const name = document.getElementById('name');
   function fitName() {
     name.style.fontSize = '';
-    const avail = name.parentElement.clientWidth -
-      parseFloat(getComputedStyle(name.parentElement).paddingLeft) -
-      parseFloat(getComputedStyle(name.parentElement).paddingRight);
+    let box = name.parentElement;
+    if (getComputedStyle(box).display === 'contents') box = box.parentElement;
+    const cs = getComputedStyle(box);
+    const avail = box.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
     const fs = parseFloat(getComputedStyle(name).fontSize);
     const w = name.getBoundingClientRect().width;
     if (w > 0) name.style.fontSize = (fs * avail / w * 0.995) + 'px';
